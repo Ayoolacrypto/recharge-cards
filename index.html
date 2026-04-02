@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recharge Card</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container{
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 280px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+h3{
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+select, input{
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button{
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    background: #00c9a7;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover{
+    background: #009f87;
+}
+
+p{
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+span{
+    font-weight: bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h3>Recharge Card</h3>
+
+<select id="PROVIDER">
+    <option value="">Choose Provider</option>
+    <option value="airtel">airtel</option>
+    <option value="mtn">mtn</option>
+    <option value="glo">glo</option>
+    <option value="9mobile">9mobile</option>
+</select>
+
+<select id="AMOUNT">
+    <option value="">Choose Amount</option>
+    <option value="1000">1000</option>
+    <option value="500">500</option>
+    <option value="200">200</option>
+    <option value="100">100</option>
+</select>
+
+<button onclick="generate()">Generate PIN</button>
+
+<p>PIN: <span id="forPin"></span></p>
+
+<input type="text" id="pinInput" placeholder="*301*PIN#">
+
+<button onclick="load()">Load</button>
+
+<p>Balance: #<span id="forBalance">0</span></p>
+
+</div>
+
+<script>
+
+let provider = document.getElementById('PROVIDER');
+let amount = document.getElementById('AMOUNT');
+
+let pins = [];
+let balance = 0;
+
+function generate() {
+
+    if(provider.value === "" || amount.value === ""){
+        alert("Select provider and amount");
+        return;
+    }
+
+    let pin = "";
+
+    for(let i = 0; i < 11; i++){
+        pin += Math.floor(Math.random() * 10);
+    }
+
+    pins.push({
+        code: pin,
+        amount: Number(amount.value),
+        used: false
+    });
+
+    document.getElementById("forPin").innerText = pin;
+}
+
+function load(){
+
+    let userInput = document.getElementById("pinInput").value;
+
+    if(!userInput.startsWith("*301*") || !userInput.endsWith("#")){
+        alert("Invalid format ❌ Use *301*PIN#");
+        return;
+    }
+
+    let extractedPin = userInput.slice(5, -1);
+
+    if(extractedPin.length !== 11 || isNaN(extractedPin)){
+        alert("Invalid PIN ❌");
+        return;
+    }
+
+    let found = false;
+
+    for(let i = 0; i < pins.length; i++){
+
+        if(pins[i].code === extractedPin){
+
+            found = true;
+
+            if(pins[i].used){
+                alert("This PIN has already been used ❌");
+                return;
+            }
+
+            pins[i].used = true;
+
+            balance += pins[i].amount;
+
+            document.getElementById("forBalance").innerText = balance;
+
+            alert("Recharge successful ✅");
+            return;
+        }
+    }
+
+    if(!found){
+        alert("Invalid PIN ❌");
+    }
+}
+
+</script>
+
+</body>
+</html>a
